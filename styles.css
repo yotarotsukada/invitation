@@ -1,0 +1,182 @@
+:root {
+  --bg-backdrop: #efe9e0;
+  --paper: #faf7f2;
+  --paper-highlight: #fdfbf8;
+  --paper-edge: #f4eee6;
+  --ink-primary: #261e1c;
+  --ink-message: #3a2e2b;
+  --ink-muted: #7c706a;
+  --rose-accent: #682332;
+  --border-hairline: rgba(104, 35, 50, 0.15);
+  --rule-hairline: rgba(104, 35, 50, 0.24);
+  --font-serif-jp: "Shippori Mincho", "YuMincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+  --font-serif-num: "Cormorant Garamond", "Didot", "Bodoni MT", Georgia, serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  background-color: var(--bg-backdrop);
+  color: var(--ink-primary);
+  font-family: var(--font-serif-jp);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgba(104, 35, 50, 0.12);
+  color: var(--ink-primary);
+}
+
+.invitation {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: clamp(20px, 4vw, 44px);
+}
+
+.card {
+  position: relative;
+  width: min(100%, 460px);
+  min-height: min(calc(100svh - 88px), 700px);
+  background: radial-gradient(
+    ellipse at 50% 34%,
+    var(--paper-highlight) 0%,
+    var(--paper) 58%,
+    var(--paper-edge) 100%
+  );
+  padding: clamp(14px, 3vw, 20px);
+  display: flex;
+  box-shadow:
+    0 1px 2px rgba(38, 30, 28, 0.04),
+    0 24px 60px -28px rgba(38, 30, 28, 0.16);
+  animation: quiet-appear 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Tactile fine cotton paper grain */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+.card-inner {
+  position: relative;
+  flex: 1;
+  border: 1px solid var(--border-hairline);
+  padding: clamp(40px, 7svh, 64px) clamp(24px, 6vw, 44px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.motif {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.motif img {
+  display: block;
+  width: auto;
+  height: clamp(176px, 28svh, 248px);
+  max-width: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.hairline {
+  display: block;
+  width: 1px;
+  height: clamp(22px, 3.6svh, 30px);
+  background-color: var(--rule-hairline);
+  margin: clamp(22px, 3.6svh, 30px) 0;
+}
+
+.departure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.departure-label {
+  font-size: 0.78rem;
+  font-weight: 400;
+  letter-spacing: 0.28em;
+  padding-left: 0.28em;
+  color: var(--ink-muted);
+  line-height: 1.6;
+}
+
+.departure-time {
+  font-family: var(--font-serif-num);
+  font-size: clamp(3.35rem, 11vw, 4.5rem);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  padding-left: 0.08em;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--ink-primary);
+}
+
+.message {
+  margin-top: clamp(34px, 5.4svh, 48px);
+  font-size: clamp(0.95rem, 2.8vw, 1.04rem);
+  font-weight: 400;
+  letter-spacing: 0.36em;
+  padding-left: 0.36em;
+  color: var(--ink-message);
+  line-height: 1.8;
+}
+
+@keyframes quiet-appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Full-bleed stationery experience on mobile */
+@media (max-width: 540px) {
+  html,
+  body {
+    background-color: var(--paper);
+  }
+
+  .invitation {
+    padding: 0;
+    display: flex;
+  }
+
+  .card {
+    width: 100%;
+    min-height: 100svh;
+    box-shadow: none;
+    padding: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+  }
+}

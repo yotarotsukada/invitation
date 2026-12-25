@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>お楽しみに</title>
+  <meta name="description" content="お楽しみに">
+  <meta name="theme-color" content="#FAF7F2">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="お楽しみに">
+  <meta property="og:description" content="ご招待">
+  <meta property="og:image" content="assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Shippori+Mincho:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="invitation" aria-label="招待状">
+    <div class="card">
+      <div class="card-inner">
+        <figure class="motif">
+          <picture>
+            <source srcset="assets/rose.webp" type="image/webp">
+            <img
+              src="assets/rose.png"
+              alt="一輪のバラ"
+              width="469"
+              height="900"
+              decoding="async"
+              fetchpriority="high"
+            >
+          </picture>
+        </figure>
+
+        <span class="hairline" aria-hidden="true"></span>
+
+        <section class="departure" aria-label="家を出る時間">
+          <p class="departure-label">家を出る時間</p>
+          <!-- 家を出る時間をここで変更してください -->
+          <time class="departure-time" datetime="18:00">18:00</time>
+        </section>
+
+        <p class="message">お楽しみに</p>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
