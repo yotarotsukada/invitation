@@ -7,7 +7,7 @@
 `index.html` の `<time class="departure-time">` を編集してください。
 
 ```html
-<time class="departure-time" datetime="18:00">18:00</time>
+<time class="departure-time" datetime="13:00">13:00</time>
 ```
 
 ## デプロイ
