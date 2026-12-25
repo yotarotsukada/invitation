@@ -158,6 +158,7 @@ body {
   padding-left: 0.36em;
   color: var(--ink-message);
   line-height: 1.8;
+  text-wrap: balance;
 }
 
 .schedule:not([hidden]) + .message {
@@ -166,8 +167,8 @@ body {
 
 .schedule[hidden] + .message {
   font-size: clamp(1rem, 3vw, 1.12rem);
-  letter-spacing: 0.34em;
-  padding-left: 0.34em;
+  letter-spacing: 0.32em;
+  padding-left: 0.32em;
   color: var(--ink-primary);
 }
 
