@@ -23,13 +23,14 @@
   <main class="invitation" aria-label="招待状">
     <div class="card">
       <div class="card-inner">
-        <figure class="motif">
+        <figure class="motif" id="motif">
           <picture>
-            <source srcset="assets/rose.webp" type="image/webp">
+            <source id="motif-source" srcset="assets/rose-bud.webp" type="image/webp">
             <img
-              src="assets/rose.png"
-              alt="一輪のバラ"
-              width="469"
+              id="motif-img"
+              src="assets/rose-bud.png"
+              alt="バラのつぼみ"
+              width="408"
               height="900"
               decoding="async"
               fetchpriority="high"
@@ -53,28 +54,49 @@
 
   <script>
     (() => {
+      const MOTIFS = {
+        bud: {
+          webp: "assets/rose-bud.webp",
+          png: "assets/rose-bud.png",
+          alt: "バラのつぼみ",
+          width: 408,
+          height: 900,
+        },
+        bloom: {
+          webp: "assets/rose.webp",
+          png: "assets/rose.png",
+          alt: "一輪のバラ",
+          width: 469,
+          height: 900,
+        },
+      };
+
       // 予定の切り替え定義（時刻は日本時間 +09:00）
       const SCHEDULE = [
         {
           from: null,
+          motif: "bud",
           label: null,
           time: null,
           message: "明日はお楽しみに",
         },
         {
           from: "2026-12-26T08:00:00+09:00",
+          motif: "bloom",
           label: "家を出る時間",
           time: "13:00",
           message: "お楽しみに",
         },
         {
           from: "2026-12-26T15:00:00+09:00",
+          motif: "bloom",
           label: "ディナー",
           time: "17:30",
           message: "お楽しみに",
         },
         {
           from: "2026-12-26T19:30:00+09:00",
+          motif: "bloom",
           label: null,
           time: null,
           message: "夜景を眺めながら語ろう",
@@ -82,15 +104,30 @@
       ];
 
       const MAX_TIMEOUT_MS = 2147483647;
+      const motifEl = document.getElementById("motif");
+      const motifSourceEl = document.getElementById("motif-source");
+      const motifImgEl = document.getElementById("motif-img");
       const contentEl = document.getElementById("content");
       const sectionEl = document.getElementById("schedule");
       const labelEl = document.getElementById("schedule-label");
       const timeEl = document.getElementById("schedule-time");
       const messageEl = document.getElementById("message");
-      if (!contentEl || !sectionEl || !labelEl || !timeEl || !messageEl) return;
+      if (
+        !motifEl ||
+        !motifSourceEl ||
+        !motifImgEl ||
+        !contentEl ||
+        !sectionEl ||
+        !labelEl ||
+        !timeEl ||
+        !messageEl
+      ) {
+        return;
+      }
 
       const entries = SCHEDULE.map((item) => ({
         at: item.from ? Date.parse(item.from) : -Infinity,
+        motif: item.motif || "bloom",
         label: item.label || "",
         time: item.time || "",
         message: item.message || "",
@@ -124,11 +161,23 @@
       };
 
       let currentKey = null;
+      let currentMotif = "bud";
       let timerId = null;
       let transitionId = null;
 
+      const updateMotif = (motifKey) => {
+        const motif = MOTIFS[motifKey];
+        if (!motif || motifKey === currentMotif) return;
+        currentMotif = motifKey;
+        motifSourceEl.setAttribute("srcset", motif.webp);
+        motifImgEl.setAttribute("src", motif.png);
+        motifImgEl.setAttribute("alt", motif.alt);
+        motifImgEl.setAttribute("width", String(motif.width));
+        motifImgEl.setAttribute("height", String(motif.height));
+      };
+
       const applyEntry = (entry, animate) => {
-        const nextKey = `${entry.label}|${entry.time}|${entry.message}`;
+        const nextKey = `${entry.motif}|${entry.label}|${entry.time}|${entry.message}`;
         if (nextKey === currentKey) return;
         currentKey = nextKey;
 
@@ -137,7 +186,11 @@
           transitionId = null;
         }
 
+        const motifChanged = entry.motif !== currentMotif;
+
         const updateDom = () => {
+          updateMotif(entry.motif);
+
           const hasSchedule = Boolean(entry.label && entry.time);
           sectionEl.hidden = !hasSchedule;
 
@@ -161,15 +214,18 @@
           window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
         if (!animate || prefersReduced) {
+          motifEl.classList.remove("is-updating");
           contentEl.classList.remove("is-updating");
           updateDom();
           return;
         }
 
+        if (motifChanged) motifEl.classList.add("is-updating");
         contentEl.classList.add("is-updating");
         transitionId = window.setTimeout(() => {
           transitionId = null;
           updateDom();
+          motifEl.classList.remove("is-updating");
           contentEl.classList.remove("is-updating");
         }, 280);
       };

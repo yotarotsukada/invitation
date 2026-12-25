@@ -89,6 +89,11 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
+  transition: opacity 0.4s ease;
+}
+
+.motif.is-updating {
+  opacity: 0;
 }
 
 .motif img {
@@ -206,6 +211,7 @@ body {
     animation: none;
   }
 
+  .motif,
   .content {
     transition: none;
   }
