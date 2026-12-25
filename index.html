@@ -39,12 +39,14 @@
 
         <span class="hairline" aria-hidden="true"></span>
 
-        <section class="schedule" id="schedule" aria-label="家を出る時間">
-          <p class="schedule-label" id="schedule-label">家を出る時間</p>
-          <time class="schedule-time" id="schedule-time" datetime="13:00">13:00</time>
-        </section>
+        <div class="content" id="content">
+          <section class="schedule" id="schedule" hidden>
+            <p class="schedule-label" id="schedule-label"></p>
+            <time class="schedule-time" id="schedule-time"></time>
+          </section>
 
-        <p class="message">お楽しみに</p>
+          <p class="message" id="message">明日はお楽しみに</p>
+        </div>
       </div>
     </div>
   </main>
@@ -55,26 +57,37 @@
       const SCHEDULE = [
         {
           from: null,
+          label: null,
+          time: null,
+          message: "明日はお楽しみに",
+        },
+        {
+          from: "2026-12-26T08:00:00+09:00",
           label: "家を出る時間",
           time: "13:00",
+          message: "お楽しみに",
         },
         {
           from: "2026-12-26T15:00:00+09:00",
           label: "ディナー",
           time: "17:30",
+          message: "お楽しみに",
         },
       ];
 
       const MAX_TIMEOUT_MS = 2147483647;
+      const contentEl = document.getElementById("content");
       const sectionEl = document.getElementById("schedule");
       const labelEl = document.getElementById("schedule-label");
       const timeEl = document.getElementById("schedule-time");
-      if (!sectionEl || !labelEl || !timeEl) return;
+      const messageEl = document.getElementById("message");
+      if (!contentEl || !sectionEl || !labelEl || !timeEl || !messageEl) return;
 
       const entries = SCHEDULE.map((item) => ({
         at: item.from ? Date.parse(item.from) : -Infinity,
-        label: item.label,
-        time: item.time,
+        label: item.label || "",
+        time: item.time || "",
+        message: item.message || "",
       })).sort((a, b) => a.at - b.at);
 
       const getOverrideTime = () => {
@@ -104,19 +117,37 @@
         return { active, nextAt };
       };
 
-      let currentKey = `${labelEl.textContent}|${timeEl.textContent}`;
+      let currentKey = null;
       let timerId = null;
+      let transitionId = null;
 
       const applyEntry = (entry, animate) => {
-        const nextKey = `${entry.label}|${entry.time}`;
+        const nextKey = `${entry.label}|${entry.time}|${entry.message}`;
         if (nextKey === currentKey) return;
         currentKey = nextKey;
 
+        if (transitionId !== null) {
+          window.clearTimeout(transitionId);
+          transitionId = null;
+        }
+
         const updateDom = () => {
-          sectionEl.setAttribute("aria-label", entry.label);
-          labelEl.textContent = entry.label;
-          timeEl.textContent = entry.time;
-          timeEl.setAttribute("datetime", entry.time);
+          const hasSchedule = Boolean(entry.label && entry.time);
+          sectionEl.hidden = !hasSchedule;
+
+          if (hasSchedule) {
+            sectionEl.setAttribute("aria-label", entry.label);
+            labelEl.textContent = entry.label;
+            timeEl.textContent = entry.time;
+            timeEl.setAttribute("datetime", entry.time);
+          } else {
+            sectionEl.removeAttribute("aria-label");
+            labelEl.textContent = "";
+            timeEl.textContent = "";
+            timeEl.removeAttribute("datetime");
+          }
+
+          messageEl.textContent = entry.message;
         };
 
         const prefersReduced =
@@ -124,14 +155,16 @@
           window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
         if (!animate || prefersReduced) {
+          contentEl.classList.remove("is-updating");
           updateDom();
           return;
         }
 
-        sectionEl.classList.add("is-updating");
-        window.setTimeout(() => {
+        contentEl.classList.add("is-updating");
+        transitionId = window.setTimeout(() => {
+          transitionId = null;
           updateDom();
-          sectionEl.classList.remove("is-updating");
+          contentEl.classList.remove("is-updating");
         }, 280);
       };
 
