@@ -21,7 +21,7 @@
 </head>
 <body>
   <main class="invitation" aria-label="招待状">
-    <div class="card">
+    <div class="card" id="card" data-mode="teaser">
       <div class="card-inner">
         <figure class="motif" id="motif">
           <picture>
@@ -44,6 +44,11 @@
           <section class="schedule" id="schedule" hidden>
             <p class="schedule-label" id="schedule-label"></p>
             <time class="schedule-time" id="schedule-time"></time>
+          </section>
+
+          <section class="reflection" id="reflection" aria-label="二日間の振り返り" hidden>
+            <p class="reflection-period" id="reflection-period"></p>
+            <div class="reflection-days" id="reflection-days"></div>
           </section>
 
           <p class="message" id="message">明日はお楽しみに</p>
@@ -101,9 +106,54 @@
           time: null,
           message: "夜景を眺めながら語ろう",
         },
+        {
+          from: "2026-12-27T08:00:00+09:00",
+          motif: "bloom",
+          label: "チェックアウト",
+          time: "12:00",
+          message: "朝はラウンジでゆっくり",
+        },
+        {
+          from: "2026-12-27T12:00:00+09:00",
+          motif: "bloom",
+          label: null,
+          time: null,
+          message: "気の向くままに歩こう",
+        },
+        {
+          from: "2026-12-27T16:00:00+09:00",
+          motif: "bloom",
+          title: "2026.12.26 — 27",
+          label: null,
+          time: null,
+          reflection: {
+            period: "2026.12.26 — 27",
+            days: [
+              {
+                date: "12.26",
+                items: [
+                  { time: "13:00", text: "出発" },
+                  { time: "17:30", text: "ディナー" },
+                  { text: "夜景を眺めながら語ろう" },
+                ],
+              },
+              {
+                date: "12.27",
+                items: [
+                  { text: "朝はラウンジでゆっくり" },
+                  { time: "12:00", text: "チェックアウト" },
+                  { text: "気の向くままに歩こう" },
+                ],
+              },
+            ],
+          },
+          message: "二日間ありがとう",
+        },
       ];
 
+      const DEFAULT_TITLE = "お楽しみに";
       const MAX_TIMEOUT_MS = 2147483647;
+      const cardEl = document.getElementById("card");
       const motifEl = document.getElementById("motif");
       const motifSourceEl = document.getElementById("motif-source");
       const motifImgEl = document.getElementById("motif-img");
@@ -111,8 +161,12 @@
       const sectionEl = document.getElementById("schedule");
       const labelEl = document.getElementById("schedule-label");
       const timeEl = document.getElementById("schedule-time");
+      const reflectionEl = document.getElementById("reflection");
+      const reflectionPeriodEl = document.getElementById("reflection-period");
+      const reflectionDaysEl = document.getElementById("reflection-days");
       const messageEl = document.getElementById("message");
       if (
+        !cardEl ||
         !motifEl ||
         !motifSourceEl ||
         !motifImgEl ||
@@ -120,16 +174,22 @@
         !sectionEl ||
         !labelEl ||
         !timeEl ||
+        !reflectionEl ||
+        !reflectionPeriodEl ||
+        !reflectionDaysEl ||
         !messageEl
       ) {
         return;
       }
 
-      const entries = SCHEDULE.map((item) => ({
+      const entries = SCHEDULE.map((item, index) => ({
+        id: index,
         at: item.from ? Date.parse(item.from) : -Infinity,
         motif: item.motif || "bloom",
+        title: item.title || DEFAULT_TITLE,
         label: item.label || "",
         time: item.time || "",
+        reflection: item.reflection || null,
         message: item.message || "",
       })).sort((a, b) => a.at - b.at);
 
@@ -160,7 +220,7 @@
         return { active, nextAt };
       };
 
-      let currentKey = null;
+      let currentId = null;
       let currentMotif = "bud";
       let timerId = null;
       let transitionId = null;
@@ -176,10 +236,50 @@
         motifImgEl.setAttribute("height", String(motif.height));
       };
 
+      const renderReflection = (reflection) => {
+        reflectionPeriodEl.textContent = reflection.period || "";
+        reflectionDaysEl.replaceChildren();
+
+        for (const day of reflection.days || []) {
+          const dayEl = document.createElement("div");
+          dayEl.className = "reflection-day";
+
+          const dateEl = document.createElement("p");
+          dateEl.className = "reflection-date";
+          dateEl.textContent = day.date;
+          dayEl.appendChild(dateEl);
+
+          const listEl = document.createElement("ul");
+          listEl.className = "reflection-list";
+
+          for (const item of day.items || []) {
+            const li = document.createElement("li");
+            li.className = "reflection-item";
+
+            if (item.time) {
+              const t = document.createElement("time");
+              t.className = "reflection-time";
+              t.setAttribute("datetime", item.time);
+              t.textContent = item.time;
+              li.appendChild(t);
+            }
+
+            const span = document.createElement("span");
+            span.className = "reflection-text";
+            span.textContent = item.text;
+            li.appendChild(span);
+
+            listEl.appendChild(li);
+          }
+
+          dayEl.appendChild(listEl);
+          reflectionDaysEl.appendChild(dayEl);
+        }
+      };
+
       const applyEntry = (entry, animate) => {
-        const nextKey = `${entry.motif}|${entry.label}|${entry.time}|${entry.message}`;
-        if (nextKey === currentKey) return;
-        currentKey = nextKey;
+        if (entry.id === currentId) return;
+        currentId = entry.id;
 
         if (transitionId !== null) {
           window.clearTimeout(transitionId);
@@ -190,9 +290,19 @@
 
         const updateDom = () => {
           updateMotif(entry.motif);
+          document.title = entry.title;
 
-          const hasSchedule = Boolean(entry.label && entry.time);
+          const hasReflection = Boolean(entry.reflection);
+          const hasSchedule = !hasReflection && Boolean(entry.label && entry.time);
+          const mode = hasReflection
+            ? "reflection"
+            : hasSchedule
+              ? "schedule"
+              : "teaser";
+
+          cardEl.setAttribute("data-mode", mode);
           sectionEl.hidden = !hasSchedule;
+          reflectionEl.hidden = !hasReflection;
 
           if (hasSchedule) {
             sectionEl.setAttribute("aria-label", entry.label);
@@ -204,6 +314,13 @@
             labelEl.textContent = "";
             timeEl.textContent = "";
             timeEl.removeAttribute("datetime");
+          }
+
+          if (hasReflection) {
+            renderReflection(entry.reflection);
+          } else {
+            reflectionPeriodEl.textContent = "";
+            reflectionDaysEl.replaceChildren();
           }
 
           messageEl.textContent = entry.message;

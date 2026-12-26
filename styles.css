@@ -104,6 +104,7 @@ body {
   object-fit: contain;
   user-select: none;
   -webkit-user-drag: none;
+  transition: height 0.5s ease;
 }
 
 .hairline {
@@ -118,6 +119,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
+  width: 100%;
   transition: opacity 0.4s ease;
 }
 
@@ -132,7 +134,8 @@ body {
   gap: 10px;
 }
 
-.schedule[hidden] {
+.schedule[hidden],
+.reflection[hidden] {
   display: none;
 }
 
@@ -156,6 +159,80 @@ body {
   color: var(--ink-primary);
 }
 
+.reflection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.reflection-period {
+  font-family: var(--font-serif-num);
+  font-size: clamp(1.02rem, 3.2vw, 1.18rem);
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  padding-left: 0.22em;
+  font-variant-numeric: lining-nums;
+  color: var(--rose-accent);
+  margin-bottom: clamp(18px, 3svh, 26px);
+}
+
+.reflection-days {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(16px, 2.6svh, 22px);
+  width: 100%;
+}
+
+.reflection-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.reflection-date {
+  font-family: var(--font-serif-num);
+  font-size: 0.85rem;
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  padding-left: 0.22em;
+  font-variant-numeric: lining-nums;
+  color: var(--ink-muted);
+  margin-bottom: 2px;
+}
+
+.reflection-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.reflection-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.65em;
+  font-size: clamp(0.84rem, 2.4vw, 0.9rem);
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  padding-left: 0.16em;
+  color: var(--ink-message);
+  line-height: 1.75;
+}
+
+.reflection-time {
+  font-family: var(--font-serif-num);
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--ink-muted);
+}
+
 .message {
   font-size: clamp(0.95rem, 2.8vw, 1.04rem);
   font-weight: 400;
@@ -166,14 +243,35 @@ body {
   text-wrap: balance;
 }
 
-.schedule:not([hidden]) + .message {
+.card[data-mode="schedule"] .message {
   margin-top: clamp(34px, 5.4svh, 48px);
 }
 
-.schedule[hidden] + .message {
+.card[data-mode="teaser"] .message {
   font-size: clamp(1rem, 3vw, 1.12rem);
   letter-spacing: 0.32em;
   padding-left: 0.32em;
+  color: var(--ink-primary);
+}
+
+.card[data-mode="reflection"] .card-inner {
+  padding: clamp(28px, 4.8svh, 48px) clamp(24px, 6vw, 44px);
+}
+
+.card[data-mode="reflection"] .motif img {
+  height: clamp(104px, 16svh, 144px);
+}
+
+.card[data-mode="reflection"] .hairline {
+  height: clamp(16px, 2.4svh, 22px);
+  margin: clamp(16px, 2.4svh, 22px) 0;
+}
+
+.card[data-mode="reflection"] .message {
+  margin-top: clamp(24px, 3.8svh, 34px);
+  font-size: clamp(0.95rem, 2.8vw, 1.05rem);
+  letter-spacing: 0.34em;
+  padding-left: 0.34em;
   color: var(--ink-primary);
 }
 
@@ -212,6 +310,7 @@ body {
   }
 
   .motif,
+  .motif img,
   .content {
     transition: none;
   }
