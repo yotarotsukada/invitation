@@ -1,4 +1,4 @@
-const CACHE_NAME = "invitation-v2";
+const CACHE_NAME = "invitation-v3";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
