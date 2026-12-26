@@ -315,3 +315,14 @@ body {
     transition: none;
   }
 }
+
+/* Safe-area framing for standalone Home Screen & notched mobile displays */
+@media (max-width: 540px) {
+  .card {
+    padding:
+      max(16px, env(safe-area-inset-top))
+      max(16px, env(safe-area-inset-right))
+      max(16px, env(safe-area-inset-bottom))
+      max(16px, env(safe-area-inset-left));
+  }
+}
